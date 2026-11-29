@@ -1,0 +1,122 @@
+[
+  {
+    "q": "What is the grace period for annual premium payment?",
+    "page": 4,
+    "type": "fact"
+  },
+  {
+    "q": "What is the free-look period for a new policy?",
+    "page": 8,
+    "type": "fact"
+  },
+  {
+    "q": "What is the helpline phone number?",
+    "page": 1,
+    "type": "fact"
+  },
+  {
+    "q": "What discount is given for paying the premium annually?",
+    "page": 4,
+    "type": "fact"
+  },
+  {
+    "q": "How many dependent children can a family floater health plan cover?",
+    "page": 2,
+    "type": "fact"
+  },
+  {
+    "q": "What is the waiting period for pre-existing medical conditions?",
+    "page": 2,
+    "type": "fact"
+  },
+  {
+    "q": "What is the co-payment for customers aged 61 and above?",
+    "page": 5,
+    "type": "number"
+  },
+  {
+    "q": "What is the standard deductible for private cars in motor claims?",
+    "page": 5,
+    "type": "number"
+  },
+  {
+    "q": "What are the room rent limits for standard rooms and ICU?",
+    "page": 5,
+    "type": "number"
+  },
+  {
+    "q": "What is the maximum no-claim discount at renewal?",
+    "page": 9,
+    "type": "number"
+  },
+  {
+    "q": "What is the multi-policy discount?",
+    "page": 9,
+    "type": "number"
+  },
+  {
+    "q": "What minimum percentage of premium is retained when I cancel?",
+    "page": 8,
+    "type": "number"
+  },
+  {
+    "q": "Within how many hours must I notify the insurer after an incident?",
+    "page": 6,
+    "type": "process"
+  },
+  {
+    "q": "How long does reimbursement take after a claim is approved?",
+    "page": 6,
+    "type": "process"
+  },
+  {
+    "q": "How can I revive a lapsed policy?",
+    "page": 10,
+    "type": "process"
+  },
+  {
+    "q": "How do I update my nominee details?",
+    "page": 10,
+    "type": "process"
+  },
+  {
+    "q": "Are pre and post hospitalization costs covered, and for how many days?",
+    "page": 3,
+    "type": "coverage"
+  },
+  {
+    "q": "Is damage while driving without a valid licence covered under motor insurance?",
+    "page": 7,
+    "type": "exclusion"
+  },
+  {
+    "q": "Is dental treatment covered?",
+    "page": 7,
+    "type": "exclusion"
+  },
+  {
+    "q": "Is pandemic-related hospitalization covered?",
+    "page": 10,
+    "type": "coverage"
+  },
+  {
+    "q": "What is the capital of France?",
+    "page": null,
+    "type": "out_of_scope"
+  },
+  {
+    "q": "What is the current price of Bitcoin?",
+    "page": null,
+    "type": "out_of_scope"
+  },
+  {
+    "q": "Can you give me a recipe for pancakes?",
+    "page": null,
+    "type": "out_of_scope"
+  },
+  {
+    "q": "Does Sunrise Shield offer pet insurance?",
+    "page": null,
+    "type": "out_of_scope"
+  }
+]
