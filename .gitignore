@@ -6,3 +6,5 @@ chroma_db/
 chroma_db_insurance/
 _smoke_test.py
 .ipynb_checkpoints/
+
+eval_results.json
