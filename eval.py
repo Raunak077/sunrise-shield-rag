@@ -12,8 +12,9 @@ import sys
 import time
 from collections import Counter
 
-from config import K
+from config import CANDIDATES, K, USE_RERANKER
 from rag import guarded_answer, vectorstore
+from reranker import rerank
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -77,7 +78,9 @@ def eval_retrieval(items):
     for it in items:
         if it["page"] is None:
             continue
-        docs = vectorstore.similarity_search(it["q"], k=K)
+        docs = vectorstore.similarity_search(it["q"], k=CANDIDATES if USE_RERANKER else K)
+        if USE_RERANKER:
+            docs = rerank(it["q"], docs, K)
         pages = [d.metadata.get("page") for d in docs]
         ranks = [i + 1 for i, p in enumerate(pages) if p in valid_pages(it)]
         rows.append({"q": it["q"], "expected": valid_pages(it), "retrieved": pages,
@@ -89,7 +92,7 @@ def eval_retrieval(items):
     mrr = sum((1 / r["rank"]) if r["rank"] else 0 for r in rows) / n
 
     print("=" * 70)
-    print(f"RETRIEVAL ({n} in-scope questions, k={K})")
+    print(f"RETRIEVAL ({n} in-scope questions, k={K}, reranker={'on' if USE_RERANKER else 'off'})")
     print(f"  Hit rate @ {K}: {hit_k}/{n} = {hit_k / n:.0%}")
     print(f"  Hit rate @ 1: {hit_1}/{n} = {hit_1 / n:.0%}")
     print(f"  MRR:          {mrr:.2f}")

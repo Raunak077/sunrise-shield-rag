@@ -9,7 +9,9 @@ from langchain_core.prompts import ChatPromptTemplate
 from langchain_groq import ChatGroq
 from langchain_huggingface import HuggingFaceEmbeddings
 
-from config import DB_PATH, EMBED_MODEL, K, LLM_MODEL, REFUSAL, SCORE_THRESHOLD
+from config import (CANDIDATES, DB_PATH, EMBED_MODEL, K, LLM_MODEL, REFUSAL,
+                    SCORE_THRESHOLD, USE_RERANKER)
+from reranker import rerank
 
 warnings.filterwarnings("ignore")  # hides the "relevance scores must be between 0 and 1" warning
 
@@ -102,12 +104,15 @@ def guarded_answer(question):
         return REFUSAL, [], "blocked_by_injection_filter"
 
     # Input layer 2: retrieval gate (no LLM call)
-    hits = vectorstore.similarity_search_with_relevance_scores(question, k=K)
+    n = CANDIDATES if USE_RERANKER else K
+    hits = vectorstore.similarity_search_with_relevance_scores(question, k=n)
     if hits[0][1] < SCORE_THRESHOLD:
         return REFUSAL, [], "blocked_by_threshold"
 
     # Generation with the hardened prompt
     docs = [d for d, _ in hits]
+    if USE_RERANKER:
+        docs = rerank(question, docs, K)   # stage 2: cross-encoder keeps the best K
     context = format_docs(docs)
     answer = answer_chain.invoke({"context": context, "question": question})
 
