@@ -19,7 +19,8 @@ Online pipeline (rag.py, runs for every question):
 
     question
       -> 1. injection filter (regex, no LLM call)
-      -> 2. retrieval gate: top-4 similarity search, refuse if the best score is below 0.0 (no LLM call)
+      -> 2. retrieval gate: top-10 vector search, refuse if the best vector score is below 0.0 (no LLM call)
+      -> 2b. reranker: a cross-encoder rescores the 10 candidates and keeps the best 4
       -> 3. hardened prompt: the question is treated as untrusted input, answer only from the chunks
       -> 4. output checks: refusal detection, rule-leak check, LLM groundedness judge (fails closed)
       -> answer + source pages + disclaimer (shown in a Gradio chat UI)
@@ -37,6 +38,9 @@ Online pipeline (rag.py, runs for every question):
     config.py          settings and shared constants
     ingest.py          offline indexing pipeline
     rag.py             online pipeline and guardrails
+    reranker.py        cross-encoder reranker (second retrieval stage)
+    eval.py            evaluation harness (retrieval and end to end)
+    test_smoke.py      3-case smoke test
     app.py             Gradio chat UI
     data/              sample handbook PDF
     golden_set.json    24 evaluation questions with expected pages
@@ -71,12 +75,18 @@ If the Groq model name stops working, set GROQ_MODEL in .env to another chat mod
 
 ## Evaluation
 
-All numbers come from my own 24-question golden set (20 answerable, 4 not in the handbook). I wrote the questions, so this is a sanity check and not a benchmark. The evaluation code is in the notebook.
+All numbers come from my own 24-question golden set (20 answerable, 4 not in the handbook). I wrote the questions, so this is a sanity check and not a benchmark. The evaluation code is in eval.py (python eval.py --retrieval-only, or python eval.py for the full run).
 
-Retrieval (no LLM involved):
+Retrieval, vector search only (no LLM involved):
 - Hit rate @ 4: 100% (20 of 20)
 - Hit rate @ 1: 90% (85% before I corrected one labelling mistake in my answer key)
 - MRR: 0.95
+
+Retrieval with the cross-encoder reranker on (same questions, no LLM involved):
+- Hit rate @ 4: 100% (20 of 20)
+- Hit rate @ 1: 100% (20 of 20)
+- MRR: 1.00
+- The two questions the vector search ranked second now rank first. The corpus has only 13 chunks, so this shows the ordering improved, not how much it would help on a large corpus.
 
 End to end, before the output guardrails:
 - Answerable questions answered correctly: 20 of 20
@@ -116,9 +126,11 @@ Groundedness judge: agreed with my labels on 5 of 5 hand-labelled cases. These c
 - Model outputs can vary slightly between runs even at temperature 0.
 - Scanned PDFs and complex tables are not handled (no OCR, basic table parsing only).
 - The langchain-community package prints a deprecation warning. The document loaders should move to standalone integration packages in a future update.
+- The reranker adds latency and one more model to load. Its gain was 2 questions out of 20.
+- The groundedness judge is not deterministic. It rejected a correct answer on some runs (about 2 of 15 calls), then 0 of 40 in a later test, so I could not reproduce or fix it.
 
 ## Possible next steps
-- Hybrid search (BM25 plus vectors) and a cross-encoder reranker, measured against the same golden set
+- Hybrid search (BM25 plus vectors), measured against the same golden set
 - Conversation memory with follow-up question rewriting
 - Splitting mixed messages so the valid question is answered and the injected part is ignored
 - A different, stronger model for the groundedness judge
